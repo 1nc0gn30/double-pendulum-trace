@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chaos Twin Pendulums — #072 | Lyapunov Sensitivity & RK4 Physics Lab</title>
+  <meta name="description" content="Six double pendulums released 0.0001° apart diverging from exact unity into unpredictable luminous ribbons. Interactive Canvas 2D RK4 physics solver with live Lyapunov exponent estimation, phase portrait, timeline scrubber, and Web Audio sonification." />
+  <meta name="author" content="Neal Frazier Tech (@1nc0gn30)" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://1nc0gn30.github.io/double-pendulum-trace/" />
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="Chaos Twin Pendulums — Visual Proof of Lyapunov Sensitivity" />
+  <meta property="og:description" content="Six double pendulums released 0.0001° apart diverging from exact unity into unpredictable ribbons. Pause, scrub, reset with one key, and listen to chaos unfold." />
+  <meta property="og:url" content="https://1nc0gn30.github.io/double-pendulum-trace/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Chaos Twin Pendulums" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/double-pendulum-trace/og-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@nealfraziertech" />
+  <meta name="twitter:title" content="Chaos Twin Pendulums — #072" />
+  <meta name="twitter:description" content="Six double pendulums released 0.0001° apart diverging from exact unity into unpredictable ribbons. Canvas 2D + RK4 Precision Solver." />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/double-pendulum-trace/og-preview.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Favicon (inline SVG data URI) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080b'/%3E%3Cpath d='M32 10 L20 30 L42 46' stroke='%23ffaa3b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M32 10 L21 31 L48 40' stroke='%233ec8ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none' opacity='0.85'/%3E%3Ccircle cx='32' cy='10' r='3.5' fill='%23f0ede6'/%3E%3Ccircle cx='42' cy='46' r='4' fill='%23ff5d73'/%3E%3Ccircle cx='48' cy='40' r='3.5' fill='%233ec8ff'/%3E%3C/svg%3E" />
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://1nc0gn30.github.io/double-pendulum-trace/#webapp",
+        "name": "Chaos Twin Pendulums",
+        "url": "https://1nc0gn30.github.io/double-pendulum-trace/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript and HTML5 Canvas 2D",
+        "description": "Interactive physics simulation of six double pendulums released 0.0001 degrees apart, solved with a 4th-order Runge-Kutta (RK4) integrator to demonstrate Lyapunov sensitivity, phase portraits, timeline scrubbing, and stereo Web Audio sonification.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "Neal Frazier Tech (@1nc0gn30)",
+          "url": "https://www.nealfrazier.tech/autopilot-100"
+        },
+        "isPartOf": {
+          "@type": "CreativeWorkSeries",
+          "name": "100 Websites in 30 Days: AI Autopilot Edition",
+          "url": "https://www.nealfrazier.tech/autopilot-100"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://1nc0gn30.github.io/double-pendulum-trace/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do six double pendulums released 0.0001° apart diverge completely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A double pendulum is a deterministic chaotic system. Its trajectories exhibit exponential sensitivity to initial conditions characterized by a positive Lyapunov exponent (λ). Even a 0.0001° (1.745 × 10⁻⁶ rad) difference doubles roughly every fraction of a second until the separation spans the entire circle and the six paths become completely uncorrelated."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the RK4 precision solver keep energy drift negligible?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The simulation integrates the exact Lagrangian equations of motion using a fixed-timestep 4th-order Runge-Kutta (RK4) solver at 240 substeps per second in IEEE 754 double precision. Evaluating four slope samples per step suppresses local truncation error to O(dt⁵), keeping total mechanical energy drift ΔE/E₀ tiny across tens of seconds of motion."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Chaos Twin Pendulums free to use and does it send data anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The entire simulation, timeline scrubber, Lyapunov estimator, phase portrait, PNG snapshot export, and Web Audio synthesizer run 100% client-side in your browser with zero paywalls, zero accounts, and zero telemetry uploads. Optional support is available via Buy Us a Coffee."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07080b;
+      --bg-elev: #0d0f15;
+      --bg-card: #10131b;
+      --bg-card-hover: #151924;
+      --border: #1e2330;
+      --border-strong: #2d3548;
+      --text: #f0ede6;
+      --text-dim: #9aa1b2;
+      --text-mute: #656d82;
+      --accent: #f4e04d;
+      --accent-soft: rgba(244, 224, 77, 0.12);
+
+      /* Spectral hues for the 6 twin pendulums */
+      --p0: #ff5d73;
+      --p1: #ffaa3b;
+      --p2: #f4e04d;
+      --p3: #3be8b0;
+      --p4: #3ec8ff;
+      --p5: #a87dff;
+
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(62, 200, 255, 0.07), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 85% 20%, rgba(168, 125, 255, 0.05), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 15% 40%, rgba(255, 93, 115, 0.04), transparent 55%),
+        var(--bg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Subtle noise texture overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 8, 11, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(0.95rem, 2.2vw, 1.12rem);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-mute);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 100ms ease, color 140ms ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #414c66;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #07080b;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-coffee {
+      border-color: rgba(255, 170, 59, 0.35);
+      background: rgba(255, 170, 59, 0.08);
+      color: #ffcf82;
+    }
+
+    .btn-coffee:hover {
+      background: rgba(255, 170, 59, 0.16);
+      border-color: rgba(255, 170, 59, 0.6);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 0.78rem;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.25);
+      opacity: 0.85;
+    }
+
+    .btn-primary .kbd {
+      border-color: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Hero Intro Header */
+    .hero-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 4px 2px 2px;
+    }
+
+    .hero-copy {
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 4vw, 2.75rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+
+    .hero-pitch {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: clamp(0.92rem, 1.6vw, 1.05rem);
+      line-height: 1.5;
+    }
+
+    .hero-metrics {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      min-width: 112px;
+    }
+
+    .mini-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-mute);
+      margin-bottom: 2px;
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3be8b0;
+      box-shadow: 0 0 8px #3be8b0;
+    }
+
+    .status-dot.diverging {
+      background: #ffaa3b;
+      box-shadow: 0 0 8px #ffaa3b;
+    }
+
+    .status-dot.chaotic {
+      background: #ff5d73;
+      box-shadow: 0 0 8px #ff5d73;
+    }
+
+    /* Observatory Stage */
+    .stage-card {
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(380px, 60vh, 660px);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(25, 31, 46, 0.45), rgba(7, 8, 11, 0.98) 72%);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Corner HUDs on Canvas */
+    .hud {
+      position: absolute;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--text-dim);
+      z-index: 4;
+    }
+
+    .hud-tl {
+      top: 14px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-tr {
+      top: 14px;
+      right: 16px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(7, 8, 11, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .hud-strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hud-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .twin-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(7, 8, 11, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .twin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    .twin-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .hint-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-mute);
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(7, 8, 11, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Timeline Scrubber Bar */
+    .scrubber-bar {
+      padding: 12px 16px 14px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scrubber-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scrubber-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scrubber-track-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      min-width: 62px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-readout.mute {
+      color: var(--text-mute);
+    }
+
+    input[type="range"].scrub-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrub-range:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    input[type="range"].scrub-range::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p0) 0%, var(--p1) 20%, var(--p2) 40%, var(--p3) 60%, var(--p4) 80%, var(--p5) 100%);
+      opacity: 0.78;
+    }
+
+    input[type="range"].scrub-range::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p0) 0%, var(--p1) 20%, var(--p2) 40%, var(--p3) 60%, var(--p4) 80%, var(--p5) 100%);
+      opacity: 0.78;
+    }
+
+    input[type="range"].scrub-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid #07080b;
+      box-shadow: 0 0 0 1px var(--border-strong), 0 0 14px rgba(240, 237, 230, 0.45);
+      transition: transform 100ms ease;
+    }
+
+    input[type="range"].scrub-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].scrub-range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid #07080b;
+      box-shadow: 0 0 0 1px var(--border-strong), 0 0 14px rgba(240, 237, 230, 0.45);
+    }
+
+    /* Preset strip */
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-mute);
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 130ms ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+      border-color: #414c66;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .pill-btn.active {
+      color: #07080b;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Bento Grid: Telemetry & Controls */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-mute);
+      letter-spacing: 0.04em;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: var(--radius-sm);
+      background: #080a0f;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .chart-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Twin table */
+    .twin-table {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .twin-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #090b10;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .twin-row-head {
+      background: transparent;
+      border: none;
+      padding-bottom: 0;
+      color: var(--text-mute);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .twin-id {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .energy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .energy-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #090b10;
+      border: 1px solid var(--border);
+    }
+
+    .energy-label {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-mute);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .energy-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px 18px;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .ctrl-label {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"].ctrl-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].ctrl-range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"].ctrl-range::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"].ctrl-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid #07080b;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+
+    input[type="range"].ctrl-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid #07080b;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Editorial Section */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ed-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .ed-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .ed-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .ed-card p {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      line-height: 1.58;
+    }
+
+    .eq-block {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #07080b;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #c8d2e6;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: rgba(7, 8, 11, 0.9);
+      padding: 26px 16px 34px;
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-credit {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-mute);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      transition: all 130ms ease;
+    }
+
+    .footer-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .footer-link.coffee {
+      border-color: rgba(255, 170, 59, 0.35);
+      color: #ffcf82;
+      background: rgba(255, 170, 59, 0.08);
+    }
+
+    .footer-link.coffee:hover {
+      border-color: rgba(255, 170, 59, 0.65);
+      background: rgba(255, 170, 59, 0.16);
+    }
+
+    .sol-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #141822;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+      .col-5, .col-4, .col-3 { grid-column: span 6; }
+      .editorial-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .col-5, .col-4, .col-3, .col-6 { grid-column: span 12; }
+      .canvas-wrap { height: clamp(320px, 50vh, 460px); }
+      .topbar-inner { padding: 10px 12px; }
+      .shell { padding: 12px 12px 40px; }
+      .hud-tl { top: 10px; left: 10px; }
+      .hud-tr { top: 10px; right: 10px; }
+      .hud-legend { bottom: 8px; left: 10px; right: 10px; }
+      .hint-pill { display: none; }
+      .kbd { display: none; }
+      .hero-metrics { width: 100%; }
+      .mini-stat { flex: 1; min-width: 0; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .btn { flex: 1; padding: 0 10px; font-size: 0.76rem; }
+      .pill-btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" role="img" aria-label="Chaos Twin Pendulums mark">
+            <title>Chaos Twin Pendulums Icon</title>
+            <path d="M12 3L7 12L15.5 18.5" stroke="#ffaa3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 3L7.6 12.2L19 15.8" stroke="#3ec8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <circle cx="12" cy="3" r="1.8" fill="#f0ede6"/>
+            <circle cx="15.5" cy="18.5" r="2.2" fill="#ff5d73"/>
+            <circle cx="19" cy="15.8" r="1.9" fill="#3ec8ff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">CHAOS TWIN PENDULUMS</span>
+            <span class="tag-pill">#072</span>
+          </div>
+          <span class="brand-sub">DAY 22 • RK4 SOLVER • LYAPUNOV LAB</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnPlayTop" class="btn btn-primary" type="button" aria-label="Pause or resume simulation">
+          <span id="playIconTop">❚❚</span>
+          <span id="playLabelTop">Pause</span>
+          <span class="kbd">Space</span>
+        </button>
+        <button id="btnResetTop" class="btn" type="button" aria-label="Reset simulation">
+          <span>↺ Reset</span>
+          <span class="kbd">R</span>
+        </button>
+        <button id="btnAudio" class="btn" type="button" aria-pressed="false" aria-label="Toggle Web Audio sonification">
+          <span id="audioIcon">🔇</span>
+          <span id="audioLabel">Sound</span>
+          <span class="kbd">S</span>
+        </button>
+        <a class="btn btn-coffee" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">
+          ☕ Coffee
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-head" aria-label="Introduction and live summary metrics">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Physics &amp; Sound • Six-Body Sensitive Dependence
+        </p>
+        <h1>Six twins, 0.0001° apart.</h1>
+        <p class="hero-pitch">
+          Visual proof of Lyapunov sensitivity you can pause, scrub, and reset with one key.
+          Released in near-exact unity, the six coupled pendulums trace one razor beam—until tiny floating-point reality splits them into six luminous ribbons.
+        </p>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="mini-stat">
+          <div class="mini-stat-label">Regime</div>
+          <div class="mini-stat-val">
+            <span class="status-chip">
+              <span id="regimeDot" class="status-dot" aria-hidden="true"></span>
+              <span id="regimeText">UNITY</span>
+            </span>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Max Δθ₂ Spread</div>
+          <div class="mini-stat-val" id="statSpread">0.0005°</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Est. Lyapunov λ</div>
+          <div class="mini-stat-val" id="statLyap">— s⁻¹</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Observatory Stage -->
+    <section class="stage-card" aria-label="Interactive double pendulum simulation stage">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="simCanvas" role="img" aria-label="Six double pendulums released 0.0001 degrees apart diverging into colored luminous ribbons"></canvas>
+
+        <div class="hud hud-tl">
+          <div class="hud-badge">
+            <span>t =</span>
+            <span class="hud-strong" id="hudTime">0.00 s</span>
+            <span style="opacity:0.35">|</span>
+            <span>RK4 240Hz</span>
+          </div>
+          <div class="hud-badge">
+            <span>ε =</span>
+            <span class="hud-strong" id="hudEps">0.0001°</span>
+            <span style="opacity:0.35">|</span>
+            <span>Δθ₂ =</span>
+            <span class="hud-strong" id="hudSpread">0.0005°</span>
+          </div>
+        </div>
+
+        <div class="hud hud-tr">
+          <div class="hud-badge">
+            <span id="hudModeLabel">LIVE</span>
+            <span style="opacity:0.35">|</span>
+            <span class="hud-strong" id="hudSpeed">1.00×</span>
+          </div>
+          <div class="hud-badge">
+            <span>ΔE/E₀ =</span>
+            <span class="hud-strong" id="hudDrift">0.00e+0</span>
+          </div>
+        </div>
+
+        <div class="hud-legend">
+          <div class="twin-dots" aria-label="Color key for the six twin pendulums">
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p0)"></span>P1 +0ε</span>
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p1)"></span>P2 +1ε</span>
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p2)"></span>P3 +2ε</span>
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p3)"></span>P4 +3ε</span>
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p4)"></span>P5 +4ε</span>
+            <span class="twin-chip"><span class="twin-swatch" style="background:var(--p5)"></span>P6 +5ε</span>
+          </div>
+          <span class="hint-pill">Click canvas to pause • Drag scrubber to rewind • Press R to reset</span>
+        </div>
+      </div>
+
+      <!-- Scrubber & Presets -->
+      <div class="scrubber-bar">
+        <div class="scrubber-top">
+          <div class="scrubber-controls">
+            <button id="btnStepBack" class="btn btn-compact" type="button" title="Step back 10 frames (Left Arrow)" aria-label="Step back">◀</button>
+            <button id="btnPlayBar" class="btn btn-compact btn-primary" type="button" aria-label="Play or pause">❚❚</button>
+            <button id="btnStepFwd" class="btn btn-compact" type="button" title="Step forward 10 frames (Right Arrow)" aria-label="Step forward">▶</button>
+            <button id="btnResetBar" class="btn btn-compact" type="button" title="Reset (R)" aria-label="Reset simulation">↺</button>
+          </div>
+
+          <div class="scrubber-track-wrap">
+            <span class="time-readout" id="scrubCur">0.00s</span>
+            <input id="scrubber" class="scrub-range" type="range" min="0" max="0" step="1" value="0" aria-label="Simulation timeline scrubber" />
+            <span class="time-readout mute" id="scrubMax">0.00s</span>
+          </div>
+        </div>
+
+        <div class="preset-strip">
+          <div class="preset-group" role="group" aria-label="Release configuration presets">
+            <span class="preset-label">Presets</span>
+            <button class="pill-btn active" type="button" data-preset="summit">Twin Summit</button>
+            <button class="pill-btn" type="button" data-preset="inverted">Near Inverted</button>
+            <button class="pill-btn" type="button" data-preset="whip">Asymmetric Whip</button>
+            <button class="pill-btn" type="button" data-preset="resonance">Harmonic Low</button>
+          </div>
+
+          <div class="preset-group" role="group" aria-label="Initial angular separation presets">
+            <span class="preset-label">Separation ε</span>
+            <button class="pill-btn" type="button" data-eps="0.00001">0.00001°</button>
+            <button class="pill-btn active" type="button" data-eps="0.0001">0.0001°</button>
+            <button class="pill-btn" type="button" data-eps="0.001">0.001°</button>
+            <button class="pill-btn" type="button" data-eps="0.05">0.05°</button>
+            <button class="pill-btn" type="button" data-eps="1">1.0°</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telemetry Bento -->
+    <section class="bento" aria-label="Live telemetry plots and twin state readout">
+      <div class="card col-5">
+        <div class="card-head">
+          <h2 class="card-title">Log₁₀ Divergence Curve</h2>
+          <span class="card-meta" id="lyapMeta">Fitting exponential window…</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="divCanvas" role="img" aria-label="Logarithmic divergence chart of max angular separation over time"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-head">
+          <h2 class="card-title">Phase Portrait (θ₂ vs ω₂)</h2>
+          <span class="card-meta">Wrapped [-π, π] × ω₂</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="phaseCanvas" role="img" aria-label="Phase portrait plotting outer pendulum angle against angular velocity for all six twins"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-3">
+        <div class="card-head">
+          <h2 class="card-title">Twin State &amp; Energy</h2>
+          <span class="card-meta">Live snapshot</span>
+        </div>
+        <div class="twin-table" id="twinTable" aria-live="off">
+          <div class="twin-row twin-row-head">
+            <span>Twin</span>
+            <span>θ₁ (°)</span>
+            <span>θ₂ (°)</span>
+            <span>|ΔP₁|</span>
+          </div>
+        </div>
+        <div class="energy-grid">
+          <div class="energy-box">
+            <div class="energy-label">Base Energy E₀</div>
+            <div class="energy-val" id="energyBase">— J</div>
+          </div>
+          <div class="energy-box">
+            <div class="energy-label">RK4 Drift ΔE/E₀</div>
+            <div class="energy-val" id="energyDrift">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Physical Parameters -->
+      <div class="card col-12">
+        <div class="card-head">
+          <h2 class="card-title">Instrument Parameters</h2>
+          <span class="card-meta">Physics changes re-seed cleanly at t = 0</span>
+        </div>
+
+        <div class="controls-grid">
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Gravity (g)</span>
+              <span class="ctrl-val" id="valG">9.81 m/s²</span>
+            </span>
+            <input id="ctrlG" class="ctrl-range" type="range" min="1.6" max="20" step="0.01" value="9.81" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Mass Ratio (m₂ / m₁)</span>
+              <span class="ctrl-val" id="valMass">1.00×</span>
+            </span>
+            <input id="ctrlMass" class="ctrl-range" type="range" min="0.25" max="3.0" step="0.05" value="1.0" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Length Ratio (L₂ / L₁)</span>
+              <span class="ctrl-val" id="valLen">1.00×</span>
+            </span>
+            <input id="ctrlLen" class="ctrl-range" type="range" min="0.45" max="1.65" step="0.05" value="1.0" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Playback Speed</span>
+              <span class="ctrl-val" id="valSpeed">1.00×</span>
+            </span>
+            <input id="ctrlSpeed" class="ctrl-range" type="range" min="0.25" max="2.0" step="0.05" value="1.0" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Ribbon Trail Length</span>
+              <span class="ctrl-val" id="valTrail">320 frames</span>
+            </span>
+            <input id="ctrlTrail" class="ctrl-range" type="range" min="60" max="720" step="20" value="320" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Initial θ₁ Angle</span>
+              <span class="ctrl-val" id="valTheta1">126.0°</span>
+            </span>
+            <input id="ctrlTheta1" class="ctrl-range" type="range" min="10" max="179" step="1" value="126" />
+          </label>
+
+          <label class="ctrl">
+            <span class="ctrl-top">
+              <span class="ctrl-label">Initial θ₂ Angle</span>
+              <span class="ctrl-val" id="valTheta2">122.0°</span>
+            </span>
+            <input id="ctrlTheta2" class="ctrl-range" type="range" min="-179" max="179" step="1" value="122" />
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <button id="btnToggleArms" class="btn btn-compact btn-active" type="button" aria-pressed="true">Arms: On <span class="kbd">T</span></button>
+          <button id="btnToggleGlow" class="btn btn-compact btn-active" type="button" aria-pressed="true">Additive Glow: On</button>
+          <button id="btnToggleGrid" class="btn btn-compact btn-active" type="button" aria-pressed="true">Reticle Grid: On</button>
+          <button id="btnSnapshot" class="btn btn-compact" type="button">↓ Export PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Context & FAQ -->
+    <section class="editorial-grid" aria-label="Physics explanation">
+      <article class="ed-card">
+        <div class="ed-num">01 / SENSITIVITY</div>
+        <h3>The Lyapunov Horizon</h3>
+        <p>
+          Two trajectories separated by δ₀ diverge approximately as δ(t) ≈ δ₀·e^(λt) while small.
+          Even at <strong>0.0001°</strong> (1.745 × 10⁻⁶ rad), a positive maximal Lyapunov exponent λ turns microscopic offsets into macroscopic disagreement in seconds.
+        </p>
+        <div class="eq-block">ln(δ(t) / δ₀) ≈ λ · t &nbsp;→&nbsp; T_predict ≈ (1/λ) ln(Δ_max / δ₀)</div>
+      </article>
+
+      <article class="ed-card">
+        <div class="ed-num">02 / INTEGRATOR</div>
+        <h3>4th-Order Runge-Kutta</h3>
+        <p>
+          Each frame advances the coupled Lagrangian system using four fixed-step RK4 substeps (Δt = 1/240 s) in double precision.
+          Because total mechanical energy drift ΔE/E₀ remains tiny, the visual split proves genuine deterministic chaos—not solver noise.
+        </p>
+        <div class="eq-block">y_{n+1} = y_n + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)</div>
+      </article>
+
+      <article class="ed-card">
+        <div class="ed-num">03 / SONIFICATION</div>
+        <h3>Listening to Divergence</h3>
+        <p>
+          Enable <strong>Sound (S)</strong> to map each pendulum to a stereo-panned harmonic voice whose pitch tracks bob height and whose amplitude follows |ω₂|.
+          At t = 0 all six sing in tight unison; as chaos takes over, they scatter into an evolving polyphonic cloud.
+        </p>
+        <div class="eq-block">6 voices • harmonic pentatonic • stereo x₂ pan</div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-credit">Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform</div>
+        <div class="footer-meta">Day 22 of 100 Websites in 30 Days: AI Autopilot Edition • Project #072 • 100% Client-Side &amp; Open Access</div>
+      </div>
+
+      <div class="footer-links">
+        <a class="footer-link" href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+        <a class="footer-link" href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">@nealfraziertech</a>
+        <a class="footer-link" href="https://github.com/1nc0gn30/double-pendulum-trace" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="btnCopySol" class="footer-link sol-btn" type="button" title="Copy Solana tip address">◎ SOL Tip</button>
+        <a class="footer-link coffee" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div style="max-width:720px;margin:24px auto;padding:16px;border:1px solid #333;border-radius:8px;color:#f0ede6;background:#10131b;font-family:sans-serif;">
+      JavaScript is required to run the real-time RK4 double pendulum solver and Canvas 2D renderer.
+    </div>
+  </noscript>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // Configuration & Constants
+      // ============================================================
+      const N_TWINS = 6;
+      const COLORS = ['#ff5d73', '#ffaa3b', '#f4e04d', '#3be8b0', '#3ec8ff', '#a87dff'];
+      const COLORS_RGB = [
+        [255, 93, 115],
+        [255, 170, 59],
+        [244, 224, 77],
+        [59, 232, 176],
+        [62, 200, 255],
+        [168, 125, 255]
+      ];
+      const MAX_HISTORY = 3600; // 60 seconds @ 60 Hz sample rate
+      const SAMPLE_DT = 1 / 60;
+      const SUBSTEPS = 4;
+      const RK_DT = SAMPLE_DT / SUBSTEPS; // 1/240 s fixed timestep
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+      const TWO_PI = Math.PI * 2;
+      const SOL_ADDRESS = 'GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
+
+      const PRESETS = {
+        summit:    { t1: 126, t2: 122, g: 9.81, mRatio: 1.0, lRatio: 1.0 },
+        inverted:  { t1: 172, t2: 168, g: 9.81, mRatio: 1.0, lRatio: 1.0 },
+        whip:      { t1: 138, t2: -38, g: 9.81, mRatio: 0.75, lRatio: 1.25 },
+        resonance: { t1: 68,  t2: 52,  g: 9.81, mRatio: 1.0, lRatio: 1.0 }
+      };
+
+      // ============================================================
+      // Mutable Simulation State
+      // ============================================================
+      const params = {
+        g: 9.81,
+        m1: 1.0,
+        m2: 1.0,
+        L1: 1.0,
+        L2: 1.0,
+        t1Deg: 126,
+        t2Deg: 122,
+        epsDeg: 0.0001,
+        speed: 1.0,
+        trailLen: 320,
+        showArms: true,
+        additiveGlow: true,
+        showGrid: true
+      };
+
+      let playing = true;
+      let scrubbing = false;
+      let simAccum = 0;
+      let lastRafTime = 0;
+      let viewIndex = 0; // Index currently displayed
+      let historyLen = 0;
+      let baseEnergy = 0;
+      let lyapEstimate = null;
+      let lyapFitMeta = null;
+
+      // Live RK4 state: 6 * 4 doubles [th1, w1, th2, w2]
+      const state = new Float64Array(N_TWINS * 4);
+
+      // History ring/linear buffers (reset on parameter change)
+      // For each recorded frame: store 6 * [th1, w1, th2, w2] in Float64Array
+      // and bob2 normalized coordinates (x2, y2) in Float32Array for fast ribbon rendering
+      const histState = new Float64Array(MAX_HISTORY * N_TWINS * 4);
+      const histX2 = new Float32Array(MAX_HISTORY * N_TWINS);
+      const histY2 = new Float32Array(MAX_HISTORY * N_TWINS);
+      const histSpread = new Float32Array(MAX_HISTORY); // max |Δθ₂| in radians
+      const histDrift = new Float32Array(MAX_HISTORY);  // |E - E0| / |E0|
+      const histTime = new Float32Array(MAX_HISTORY);
+
+      // Track last θ2 for subtle flip chime
+      const lastFlipCount = new Int32Array(N_TWINS);
+
+      // ============================================================
+      // DOM References
+      // ============================================================
+      const simCanvas = document.getElementById('simCanvas');
+      const simCtx = simCanvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const divCanvas = document.getElementById('divCanvas');
+      const divCtx = divCanvas.getContext('2d');
+      const phaseCanvas = document.getElementById('phaseCanvas');
+      const phaseCtx = phaseCanvas.getContext('2d');
+
+      const btnPlayTop = document.getElementById('btnPlayTop');
+      const playIconTop = document.getElementById('playIconTop');
+      const playLabelTop = document.getElementById('playLabelTop');
+      const btnPlayBar = document.getElementById('btnPlayBar');
+      const btnResetTop = document.getElementById('btnResetTop');
+      const btnResetBar = document.getElementById('btnResetBar');
+      const btnStepBack = document.getElementById('btnStepBack');
+      const btnStepFwd = document.getElementById('btnStepFwd');
+      const btnAudio = document.getElementById('btnAudio');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+
+      const scrubber = document.getElementById('scrubber');
+      const scrubCur = document.getElementById('scrubCur');
+      const scrubMax = document.getElementById('scrubMax');
+
+      const hudTime = document.getElementById('hudTime');
+      const hudEps = document.getElementById('hudEps');
+      const hudSpread = document.getElementById('hudSpread');
+      const hudModeLabel = document.getElementById('hudModeLabel');
+      const hudSpeed = document.getElementById('hudSpeed');
+      const hudDrift = document.getElementById('hudDrift');
+
+      const regimeDot = document.getElementById('regimeDot');
+      const regimeText = document.getElementById('regimeText');
+      const statSpread = document.getElementById('statSpread');
+      const statLyap = document.getElementById('statLyap');
+      const lyapMeta = document.getElementById('lyapMeta');
+      const energyBaseEl = document.getElementById('energyBase');
+      const energyDriftEl = document.getElementById('energyDrift');
+      const twinTableEl = document.getElementById('twinTable');
+
+      const ctrlG = document.getElementById('ctrlG');
+      const ctrlMass = document.getElementById('ctrlMass');
+      const ctrlLen = document.getElementById('ctrlLen');
+      const ctrlSpeed = document.getElementById('ctrlSpeed');
+      const ctrlTrail = document.getElementById('ctrlTrail');
+      const ctrlTheta1 = document.getElementById('ctrlTheta1');
+      const ctrlTheta2 = document.getElementById('ctrlTheta2');
+
+      const valG = document.getElementById('valG');
+      const valMass = document.getElementById('valMass');
+      const valLen = document.getElementById('valLen');
+      const valSpeed = document.getElementById('valSpeed');
+      const valTrail = document.getElementById('valTrail');
+      const valTheta1 = document.getElementById('valTheta1');
+      const valTheta2 = document.getElementById('valTheta2');
+
+      const btnToggleArms = document.getElementById('btnToggleArms');
+      const btnToggleGlow = document.getElementById('btnToggleGlow');
+      const btnToggleGrid = document.getElementById('btnToggleGrid');
+      const btnSnapshot = document.getElementById('btnSnapshot');
+      const btnCopySol = document.getElementById('btnCopySol');
+      const toastEl = document.getElementById('toast');
+
+      // Build Twin State table rows once
+      const twinRows = [];
+      for (let i = 0; i < N_TWINS; i++) {
+        const row = document.createElement('div');
+        row.className = 'twin-row';
+        row.innerHTML = `
+          <span class="twin-id"><span class="twin-swatch" style="background:${COLORS[i]}"></span>P${i + 1}</span>
+          <span data-col="t1">0.0°</span>
+          <span data-col="t2">0.0°</span>
+          <span data-col="dt">0.00°</span>
+        `;
+        twinTableEl.appendChild(row);
+        twinRows.push({
+          t1: row.querySelector('[data-col="t1"]'),
+          t2: row.querySelector('[data-col="t2"]'),
+          dt: row.querySelector('[data-col="dt"]')
+        });
+      }
+
+      // ============================================================
+      // Toast Notification
+      // ============================================================
+      let toastTimer = 0;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // ============================================================
+      // Physics Engine: Exact Lagrangian + RK4 Solver
+      // ============================================================
+      function derivatives(th1, w1, th2, w2, out) {
+        const g = params.g;
+        const m1 = params.m1;
+        const m2 = params.m2;
+        const L1 = params.L1;
+        const L2 = params.L2;
+        const delta = th1 - th2;
+        const sinD = Math.sin(delta);
+        const cosD = Math.cos(delta);
+        const denomBase = 2 * m1 + m2 - m2 * Math.cos(2 * delta);
+
+        const dw1 = (
+          -g * (2 * m1 + m2) * Math.sin(th1)
+          - m2 * g * Math.sin(th1 - 2 * th2)
+          - 2 * sinD * m2 * (w2 * w2 * L2 + w1 * w1 * L1 * cosD)
+        ) / (L1 * denomBase);
+
+        const dw2 = (
+          2 * sinD * (
+            w1 * w1 * L1 * (m1 + m2)
+            + g * (m1 + m2) * Math.cos(th1)
+            + w2 * w2 * L2 * m2 * cosD
+          )
+        ) / (L2 * denomBase);
+
+        out[0] = w1;
+        out[1] = dw1;
+        out[2] = w2;
+        out[3] = dw2;
+      }
+
+      const k1 = new Float64Array(4);
+      const k2 = new Float64Array(4);
+      const k3 = new Float64Array(4);
+      const k4 = new Float64Array(4);
+
+      function rk4Step(idx, dt) {
+        const o = idx * 4;
+        const th1 = state[o];
+        const w1 = state[o + 1];
+        const th2 = state[o + 2];
+        const w2 = state[o + 3];
+        const half = dt * 0.5;
+
+        derivatives(th1, w1, th2, w2, k1);
+        derivatives(th1 + half * k1[0], w1 + half * k1[1], th2 + half * k1[2], w2 + half * k1[3], k2);
+        derivatives(th1 + half * k2[0], w1 + half * k2[1], th2 + half * k2[2], w2 + half * k2[3], k3);
+        derivatives(th1 + dt * k3[0], w1 + dt * k3[1], th2 + dt * k3[2], w2 + dt * k3[3], k4);
+
+        const sixth = dt / 6;
+        state[o]     = th1 + sixth * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        state[o + 1] = w1  + sixth * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        state[o + 2] = th2 + sixth * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+        state[o + 3] = w2  + sixth * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+      }
+
+      function computeEnergy(idx) {
+        const o = idx * 4;
+        const th1 = state[o];
+        const w1 = state[o + 1];
+        const th2 = state[o + 2];
+        const w2 = state[o + 3];
+        const { g, m1, m2, L1, L2 } = params;
+        const v1sq = L1 * L1 * w1 * w1;
+        const v2sq = v1sq + L2 * L2 * w2 * w2 + 2 * L1 * L2 * w1 * w2 * Math.cos(th1 - th2);
+        const T = 0.5 * m1 * v1sq + 0.5 * m2 * v2sq;
+        // Shift potential energy so the lowest hanging state has V = 0
+        const V = -(m1 + m2) * g * L1 * Math.cos(th1) - m2 * g * L2 * Math.cos(th2) + (m1 + m2) * g * L1 + m2 * g * L2;
+        return T + V;
+      }
+
+      function wrapAngle(a) {
+        let r = (a + Math.PI) % TWO_PI;
+        if (r < 0) r += TWO_PI;
+        return r - Math.PI;
+      }
+
+      function recordFrame(frameIdx, t) {
+        const baseS = frameIdx * N_TWINS * 4;
+        const baseP = frameIdx * N_TWINS;
+        const L1 = params.L1;
+        const L2 = params.L2;
+
+        // Compute max angular distance relative to P1 on circle (and unwrapped if close)
+        let maxSpread = 0;
+        const refT2 = state[2];
+        for (let i = 0; i < N_TWINS; i++) {
+          const o = i * 4;
+          const th1 = state[o];
+          const w1 = state[o + 1];
+          const th2 = state[o + 2];
+          const w2 = state[o + 3];
+
+          histState[baseS + o] = th1;
+          histState[baseS + o + 1] = w1;
+          histState[baseS + o + 2] = th2;
+          histState[baseS + o + 3] = w2;
+
+          const x1 = L1 * Math.sin(th1);
+          const y1 = L1 * Math.cos(th1);
+          const x2 = x1 + L2 * Math.sin(th2);
+          const y2 = y1 + L2 * Math.cos(th2);
+
+          histX2[baseP + i] = x2;
+          histY2[baseP + i] = y2;
+
+          const d = Math.abs(wrapAngle(th2 - refT2));
+          if (d > maxSpread) maxSpread = d;
+        }
+
+        const E = computeEnergy(0);
+        const drift = baseEnergy > 1e-9 ? Math.abs(E - baseEnergy) / baseEnergy : 0;
+
+        histSpread[frameIdx] = maxSpread;
+        histDrift[frameIdx] = drift;
+        histTime[frameIdx] = t;
+      }
+
+      function estimateLyapunov(upToIdx) {
+        // Fit slope of ln(spread) vs t across exponential growth region:
+        // spread between 3 * eps0 and 0.6 rad (~34°)
+        const eps0 = Math.max(params.epsDeg * DEG, 1e-7);
+        const lo = eps0 * 3;
+        const hi = 0.65;
+        let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, n = 0;
+        let tStart = null, tEnd = null;
+        for (let i = 0; i <= upToIdx; i++) {
+          const s = histSpread[i];
+          if (s >= lo && s <= hi) {
+            const x = histTime[i];
+            const y = Math.log(s);
+            if (tStart === null) tStart = x;
+            tEnd = x;
+            sumX += x;
+            sumY += y;
+            sumXX += x * x;
+            sumXY += x * y;
+            n++;
+          } else if (s > hi && n > 15) {
+            break; // stop at saturation
+          }
+        }
+        if (n < 18) {
+          lyapEstimate = null;
+          lyapFitMeta = null;
+          return;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        if (Math.abs(denom) < 1e-9) return;
+        const slope = (n * sumXY - sumX * sumY) / denom;
+        const intercept = (sumY - slope * sumX) / n;
+        lyapEstimate = Math.max(0, slope);
+        lyapFitMeta = { slope, intercept, tStart, tEnd };
+      }
+
+      function resetSimulation() {
+        const baseT1 = params.t1Deg * DEG;
+        const baseT2 = params.t2Deg * DEG;
+        const epsRad = params.epsDeg * DEG;
+
+        for (let i = 0; i < N_TWINS; i++) {
+          const o = i * 4;
+          state[o] = baseT1;
+          state[o + 1] = 0;
+          state[o + 2] = baseT2 + i * epsRad;
+          state[o + 3] = 0;
+          lastFlipCount[i] = Math.round(state[o + 2] / TWO_PI);
+        }
+
+        baseEnergy = computeEnergy(0);
+        historyLen = 1;
+        viewIndex = 0;
+        simAccum = 0;
+        lyapEstimate = null;
+        lyapFitMeta = null;
+        recordFrame(0, 0);
+
+        scrubber.max = '0';
+        scrubber.value = '0';
+        energyBaseEl.textContent = baseEnergy.toFixed(2) + ' J';
+        updateHUD(0);
+      }
+
+      function advanceOneSample() {
+        if (historyLen >= MAX_HISTORY) return;
+        for (let s = 0; s < SUBSTEPS; s++) {
+          for (let i = 0; i < N_TWINS; i++) {
+            rk4Step(i, RK_DT);
+          }
+        }
+        const newIdx = historyLen;
+        const t = newIdx * SAMPLE_DT;
+        recordFrame(newIdx, t);
+        historyLen++;
+        viewIndex = newIdx;
+        scrubber.max = String(historyLen - 1);
+        scrubber.value = String(viewIndex);
+
+        if (newIdx % 6 === 0) {
+          estimateLyapunov(viewIndex);
+        }
+
+        // Audio feedback trigger for subtle flip pings
+        if (audioEnabled) {
+          for (let i = 0; i < N_TWINS; i++) {
+            const th2 = state[i * 4 + 2];
+            const flips = Math.round((th2 - Math.PI) / TWO_PI);
+            if (flips !== lastFlipCount[i]) {
+              lastFlipCount[i] = flips;
+              triggerChime(i, Math.abs(state[i * 4 + 3]));
+            }
+          }
+        }
+      }
+
+      // ============================================================
+      // Web Audio API Sonification (Optional, Unlocked on User Gesture)
+      // ============================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let audioEnabled = false;
+      const voices = [];
+      // Harmonic pentatonic frequencies (D minor9 / A) for pleasant unison-to-cloud shimmer
+      const VOICE_FREQS = [146.83, 174.61, 220.00, 261.63, 329.63, 440.00];
+
+      function initAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) {
+          showToast('Web Audio unavailable in this browser');
+          return;
+        }
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0;
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 1400;
+        lowpass.Q.value = 0.8;
+
+        masterGain.connect(lowpass);
+        lowpass.connect(audioCtx.destination);
+
+        for (let i = 0; i < N_TWINS; i++) {
+          const osc = audioCtx.createOscillator();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = VOICE_FREQS[i];
+
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0;
+
+          const pan = audioCtx.createStereoPanner();
+          pan.pan.value = 0;
+
+          osc.connect(gain);
+          gain.connect(pan);
+          pan.connect(masterGain);
+          osc.start();
+          voices.push({ osc, gain, pan, baseFreq: VOICE_FREQS[i] });
+        }
+      }
+
+      function updateAudio(idx) {
+        if (!audioEnabled || !audioCtx || voices.length === 0) return;
+        const now = audioCtx.currentTime;
+        const baseS = idx * N_TWINS * 4;
+        const baseP = idx * N_TWINS;
+        const maxReach = params.L1 + params.L2;
+        const isMoving = playing && !scrubbing;
+        masterGain.gain.setTargetAtTime(isMoving ? 0.16 : 0.04, now, 0.06);
+
+        for (let i = 0; i < N_TWINS; i++) {
+          const w2 = Math.abs(histState[baseS + i * 4 + 3]);
+          const x2 = histX2[baseP + i] / maxReach;
+          const y2 = histY2[baseP + i] / maxReach; // +1 bottom, -1 top
+          const heightNorm = Math.max(0, Math.min(1, (1 - y2) * 0.5));
+          const freq = voices[i].baseFreq * (0.94 + heightNorm * 0.35);
+          const vol = Math.min(0.18, 0.015 + w2 * 0.016);
+          voices[i].osc.frequency.setTargetAtTime(freq, now, 0.05);
+          voices[i].gain.gain.setTargetAtTime(vol, now, 0.06);
+          voices[i].pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, x2 * 0.85)), now, 0.05);
+        }
+      }
+
+      let lastChimeTime = 0;
+      function triggerChime(idx, speed) {
+        if (!audioCtx || !masterGain || !audioEnabled) return;
+        const now = audioCtx.currentTime;
+        if (now - lastChimeTime < 0.06) return;
+        lastChimeTime = now;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = VOICE_FREQS[idx] * 2;
+        const amp = Math.min(0.08, 0.015 + speed * 0.005);
+        g.gain.setValueAtTime(amp, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      function toggleAudio() {
+        initAudio();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        audioEnabled = !audioEnabled;
+        btnAudio.classList.toggle('btn-active', audioEnabled);
+        btnAudio.setAttribute('aria-pressed', String(audioEnabled));
+        audioIcon.textContent = audioEnabled ? '🔊' : '🔇';
+        audioLabel.textContent = audioEnabled ? 'Sound On' : 'Sound';
+        if (!audioEnabled && masterGain) {
+          masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        }
+        showToast(audioEnabled ? 'Stereo sonification active' : 'Audio muted');
+      }
+
+      // ============================================================
+      // Canvas Sizing Helper (HiDPI)
+      // ============================================================
+      function resizeCanvas(canvas, ctx) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        return { w, h };
+      }
+
+      // ============================================================
+      // Rendering: Main Observatory Canvas
+      // ============================================================
+      function renderMain(idx) {
+        const { w, h } = resizeCanvas(simCanvas, simCtx);
+        const ctx = simCtx;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Compute scale so total reach fits cleanly with headroom
+        const maxReach = params.L1 + params.L2;
+        const unit = Math.min(w * 0.44, h * 0.44) / maxReach;
+        const cx = w * 0.5;
+        const cy = h * 0.46;
+
+        // Polar reticle grid
+        if (params.showGrid) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+          ctx.lineWidth = 1;
+
+          // Concentric reach rings
+          const r1 = params.L1 * unit;
+          const r2 = maxReach * unit;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r1, 0, TWO_PI);
+          ctx.stroke();
+
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r2, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Crosshair axes
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+          ctx.beginPath();
+          ctx.moveTo(cx - r2 * 1.15, cy);
+          ctx.lineTo(cx + r2 * 1.15, cy);
+          ctx.moveTo(cx, cy - r2 * 1.08);
+          ctx.lineTo(cx, cy + r2 * 1.08);
+          ctx.stroke();
+
+          // Small degree ticks on outer ring
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          for (let a = 0; a < 12; a++) {
+            const ang = (a / 12) * TWO_PI;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * (r2 - 4), cy + Math.sin(ang) * (r2 - 4));
+            ctx.lineTo(cx + Math.cos(ang) * (r2 + 4), cy + Math.sin(ang) * (r2 + 4));
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Ribbon trails (ending at viewIndex)
+        const trailStart = Math.max(0, idx - params.trailLen);
+        const span = Math.max(1, idx - trailStart);
+
+        ctx.save();
+        if (params.additiveGlow) {
+          ctx.globalCompositeOperation = 'lighter';
+        }
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Render trails in chunked alpha segments for smooth taper fade
+        const CHUNKS = 20;
+        const stepSize = Math.max(1, Math.ceil(span / CHUNKS));
+
+        for (let i = 0; i < N_TWINS; i++) {
+          const [r, g, b] = COLORS_RGB[i];
+          for (let start = trailStart; start < idx; start += stepSize) {
+            const end = Math.min(idx, start + stepSize);
+            const tNorm = (end - trailStart) / span; // 0 tail -> 1 head
+            const alpha = (0.04 + tNorm * tNorm * 0.72) * (params.additiveGlow ? 0.85 : 1.0);
+            const width = 1.0 + tNorm * 2.1;
+
+            ctx.beginPath();
+            let p = start * N_TWINS + i;
+            ctx.moveTo(cx + histX2[p] * unit, cy + histY2[p] * unit);
+            for (let f = start + 1; f <= end; f++) {
+              p = f * N_TWINS + i;
+              ctx.lineTo(cx + histX2[p] * unit, cy + histY2[p] * unit);
+            }
+            ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+            ctx.lineWidth = width;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Arms & Bobs
+        const baseS = idx * N_TWINS * 4;
+        const L1 = params.L1;
+        const L2 = params.L2;
+
+        if (params.showArms) {
+          for (let i = 0; i < N_TWINS; i++) {
+            const o = baseS + i * 4;
+            const th1 = histState[o];
+            const th2 = histState[o + 2];
+            const x1 = cx + L1 * Math.sin(th1) * unit;
+            const y1 = cy + L1 * Math.cos(th1) * unit;
+            const x2 = x1 + L2 * Math.sin(th2) * unit;
+            const y2 = y1 + L2 * Math.cos(th2) * unit;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = COLORS[i];
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Elbow joint
+            ctx.globalAlpha = 0.65;
+            ctx.fillStyle = COLORS[i];
+            ctx.beginPath();
+            ctx.arc(x1, y1, 3.0, 0, TWO_PI);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Bobs (outer mass) with soft halo
+        for (let i = 0; i < N_TWINS; i++) {
+          const p = idx * N_TWINS + i;
+          const bx = cx + histX2[p] * unit;
+          const by = cy + histY2[p] * unit;
+          const [r, g, b] = COLORS_RGB[i];
+
+          // Halo
+          const grad = ctx.createRadialGradient(bx, by, 1, bx, by, 16);
+          grad.addColorStop(0, `rgba(${r},${g},${b},0.65)`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(bx, by, 16, 0, TWO_PI);
+          ctx.fill();
+
+          // Core bob
+          ctx.fillStyle = COLORS[i];
+          ctx.beginPath();
+          ctx.arc(bx, by, 5.2, 0, TWO_PI);
+          ctx.fill();
+
+          // Specular highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath();
+          ctx.arc(bx - 1.5, by - 1.5, 1.6, 0, TWO_PI);
+          ctx.fill();
+        }
+
+        // Fixed pivot mount
+        ctx.fillStyle = '#0d0f15';
+        ctx.strokeStyle = '#f0ede6';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.8, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // ============================================================
+      // Rendering: Log10 Divergence Curve
+      // ============================================================
+      function renderDivergence(idx) {
+        const { w, h } = resizeCanvas(divCanvas, divCtx);
+        const ctx = divCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 42, padR = 14, padT = 14, padB = 26;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const minLog = -6;
+        const maxLog = 0.6;
+        const tMax = Math.max(8, historyLen * SAMPLE_DT);
+
+        // Gridlines
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#656d82';
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+
+        for (let lv = -6; lv <= 0; lv += 2) {
+          const y = padT + ph * (1 - (lv - minLog) / (maxLog - minLog));
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`10^${lv}`, padL - 6, y);
+        }
+
+        // Saturation threshold line (π ≈ 0.5 log10)
+        const satY = padT + ph * (1 - (Math.log10(Math.PI) - minLog) / (maxLog - minLog));
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = 'rgba(255, 93, 115, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(padL, satY);
+        ctx.lineTo(w - padR, satY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255, 93, 115, 0.8)';
+        ctx.fillText('π rad saturation', padL + 6, Math.max(padT + 8, satY - 7));
+
+        // Time axis labels
+        ctx.fillStyle = '#656d82';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const tVal = (tMax * i) / ticks;
+          const x = padL + (pw * i) / ticks;
+          ctx.fillText(tVal.toFixed(1) + 's', x, h - padB + 8);
+        }
+
+        // Plot curve up to historyLen - 1 (dim after viewIndex when scrubbing)
+        const drawCurve = (startI, endI, color, width) => {
+          if (endI <= startI) return;
+          ctx.beginPath();
+          const stride = Math.max(1, Math.floor((endI - startI) / 260));
+          for (let i = startI; i <= endI; i += stride) {
+            const x = padL + (histTime[i] / tMax) * pw;
+            const lv = Math.max(minLog, Math.min(maxLog, Math.log10(Math.max(1e-7, histSpread[i]))));
+            const y = padT + ph * (1 - (lv - minLog) / (maxLog - minLog));
+            if (i === startI) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        };
+
+        if (historyLen > 1) {
+          drawCurve(0, idx, '#f4e04d', 2);
+          if (idx < historyLen - 1) {
+            drawCurve(idx, historyLen - 1, 'rgba(244, 224, 77, 0.25)', 1.2);
+          }
+        }
+
+        // Exponential fit dashed overlay
+        if (lyapFitMeta) {
+          const { slope, intercept, tStart, tEnd } = lyapFitMeta;
+          const x1 = padL + (tStart / tMax) * pw;
+          const x2 = padL + (tEnd / tMax) * pw;
+          const lv1 = (slope * tStart + intercept) / Math.LN10;
+          const lv2 = (slope * tEnd + intercept) / Math.LN10;
+          const y1 = padT + ph * (1 - (Math.max(minLog, Math.min(maxLog, lv1)) - minLog) / (maxLog - minLog));
+          const y2 = padT + ph * (1 - (Math.max(minLog, Math.min(maxLog, lv2)) - minLog) / (maxLog - minLog));
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#3ec8ff';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Current scrubber vertical cursor
+        const curX = padL + (histTime[idx] / tMax) * pw;
+        ctx.strokeStyle = 'rgba(240, 237, 230, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(curX, padT);
+        ctx.lineTo(curX, h - padB);
+        ctx.stroke();
+      }
+
+      // ============================================================
+      // Rendering: Phase Portrait (θ₂ vs ω₂)
+      // ============================================================
+      function renderPhase(idx) {
+        const { w, h } = resizeCanvas(phaseCanvas, phaseCtx);
+        const ctx = phaseCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = 16;
+        const pw = w - pad * 2;
+        const ph = h - pad * 2;
+        const wMax = 16; // rad/s visual range
+
+        // Axes
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, h * 0.5);
+        ctx.lineTo(w - pad, h * 0.5);
+        ctx.moveTo(w * 0.5, pad);
+        ctx.lineTo(w * 0.5, h - pad);
+        ctx.stroke();
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#656d82';
+        ctx.textAlign = 'left';
+        ctx.fillText('-π', pad, h * 0.5 + 12);
+        ctx.textAlign = 'right';
+        ctx.fillText('+π', w - pad, h * 0.5 + 12);
+        ctx.textAlign = 'center';
+        ctx.fillText('ω₂', w * 0.5, pad + 8);
+
+        // Plot recent phase history
+        const start = Math.max(0, idx - 180);
+        for (let i = 0; i < N_TWINS; i++) {
+          const [r, g, b] = COLORS_RGB[i];
+          ctx.beginPath();
+          let prevWrapped = null;
+          for (let f = start; f <= idx; f += 2) {
+            const o = f * N_TWINS * 4 + i * 4;
+            const th2 = wrapAngle(histState[o + 2]);
+            const w2 = histState[o + 3];
+            const x = pad + ((th2 + Math.PI) / TWO_PI) * pw;
+            const y = pad + (0.5 - Math.max(-wMax, Math.min(wMax, w2)) / (2 * wMax)) * ph;
+            if (prevWrapped === null || Math.abs(th2 - prevWrapped) > Math.PI) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+            prevWrapped = th2;
+          }
+          ctx.strokeStyle = `rgba(${r},${g},${b},0.65)`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          // Current dot
+          const o = idx * N_TWINS * 4 + i * 4;
+          const th2 = wrapAngle(histState[o + 2]);
+          const w2 = histState[o + 3];
+          const dx = pad + ((th2 + Math.PI) / TWO_PI) * pw;
+          const dy = pad + (0.5 - Math.max(-wMax, Math.min(wMax, w2)) / (2 * wMax)) * ph;
+          ctx.fillStyle = COLORS[i];
+          ctx.beginPath();
+          ctx.arc(dx, dy, 3.0, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+
+      // ============================================================
+      // HUD & Telemetry DOM Updates
+      // ============================================================
+      function formatDeg(rad) {
+        const d = rad * RAD;
+        if (d < 0.001) return d.toFixed(5) + '°';
+        if (d < 0.1) return d.toFixed(4) + '°';
+        if (d < 10) return d.toFixed(2) + '°';
+        return d.toFixed(1) + '°';
+      }
+
+      function updateHUD(idx) {
+        const t = histTime[idx] || 0;
+        const spread = histSpread[idx] || 0;
+        const drift = histDrift[idx] || 0;
+
+        const tStr = t.toFixed(2) + ' s';
+        hudTime.textContent = tStr;
+        scrubCur.textContent = t.toFixed(2) + 's';
+        scrubMax.textContent = ((historyLen - 1) * SAMPLE_DT).toFixed(2) + 's';
+
+        hudEps.textContent = params.epsDeg < 0.001 ? params.epsDeg.toFixed(5) + '°' : params.epsDeg + '°';
+        const spStr = formatDeg(spread);
+        hudSpread.textContent = spStr;
+        statSpread.textContent = spStr;
+
+        const driftStr = drift.toExponential(2);
+        hudDrift.textContent = driftStr;
+        energyDriftEl.textContent = driftStr;
+
+        hudSpeed.textContent = params.speed.toFixed(2) + '×';
+        hudModeLabel.textContent = scrubbing ? 'SCRUB' : (playing ? 'LIVE' : 'PAUSED');
+
+        // Regime indicator
+        const spreadDeg = spread * RAD;
+        regimeDot.className = 'status-dot';
+        if (spreadDeg < 1.0) {
+          regimeText.textContent = 'UNITY';
+        } else if (spreadDeg < 45.0) {
+          regimeDot.classList.add('diverging');
+          regimeText.textContent = 'DIVERGING';
+        } else {
+          regimeDot.classList.add('chaotic');
+          regimeText.textContent = 'CHAOTIC';
+        }
+
+        // Lyapunov readout
+        if (lyapEstimate !== null) {
+          statLyap.textContent = lyapEstimate.toFixed(2) + ' s⁻¹';
+          lyapMeta.textContent = `Fit λ ≈ ${lyapEstimate.toFixed(2)} s⁻¹ (${lyapFitMeta.tStart.toFixed(1)}–${lyapFitMeta.tEnd.toFixed(1)}s)`;
+        } else {
+          statLyap.textContent = '— s⁻¹';
+          lyapMeta.textContent = 'Fitting exponential window…';
+        }
+
+        // Twin table
+        const baseS = idx * N_TWINS * 4;
+        const refT2 = histState[baseS + 2];
+        for (let i = 0; i < N_TWINS; i++) {
+          const o = baseS + i * 4;
+          const th1 = wrapAngle(histState[o]) * RAD;
+          const th2 = wrapAngle(histState[o + 2]) * RAD;
+          const dt = Math.abs(wrapAngle(histState[o + 2] - refT2)) * RAD;
+          twinRows[i].t1.textContent = th1.toFixed(1) + '°';
+          twinRows[i].t2.textContent = th2.toFixed(1) + '°';
+          twinRows[i].dt.textContent = dt < 0.01 ? dt.toFixed(4) + '°' : dt.toFixed(1) + '°';
+        }
+      }
+
+      // ============================================================
+      // Playback Controls & UI Sync
+      // ============================================================
+      function setPlaying(next) {
+        playing = next;
+        playIconTop.textContent = playing ? '❚❚' : '▶';
+        playLabelTop.textContent = playing ? 'Pause' : 'Play';
+        btnPlayBar.textContent = playing ? '❚❚' : '▶';
+        hudModeLabel.textContent = scrubbing ? 'SCRUB' : (playing ? 'LIVE' : 'PAUSED');
+      }
+
+      function stepFrames(delta) {
+        setPlaying(false);
+        const target = Math.max(0, Math.min(historyLen - 1, viewIndex + delta));
+        viewIndex = target;
+        scrubber.value = String(viewIndex);
+        estimateLyapunov(viewIndex);
+        updateHUD(viewIndex);
+        renderMain(viewIndex);
+        renderDivergence(viewIndex);
+        renderPhase(viewIndex);
+      }
+
+      function syncParamLabels() {
+        valG.textContent = params.g.toFixed(2) + ' m/s²';
+        valMass.textContent = params.m2.toFixed(2) + '×';
+        valLen.textContent = params.L2.toFixed(2) + '×';
+        valSpeed.textContent = params.speed.toFixed(2) + '×';
+        valTrail.textContent = params.trailLen + ' frames';
+        valTheta1.textContent = params.t1Deg.toFixed(1) + '°';
+        valTheta2.textContent = params.t2Deg.toFixed(1) + '°';
+      }
+
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        params.t1Deg = p.t1;
+        params.t2Deg = p.t2;
+        params.g = p.g;
+        params.m2 = p.mRatio;
+        params.L2 = p.lRatio;
+
+        ctrlTheta1.value = String(p.t1);
+        ctrlTheta2.value = String(p.t2);
+        ctrlG.value = String(p.g);
+        ctrlMass.value = String(p.mRatio);
+        ctrlLen.value = String(p.lRatio);
+
+        document.querySelectorAll('[data-preset]').forEach(el => {
+          el.classList.toggle('active', el.dataset.preset === name);
+        });
+
+        syncParamLabels();
+        resetSimulation();
+        setPlaying(true);
+      }
+
+      // Wire buttons
+      btnPlayTop.addEventListener('click', () => {
+        if (!playing && viewIndex < historyLen - 1) {
+          // Resume from current scrubbed position or keep live head
+          playing = true;
+          viewIndex = historyLen - 1;
+          setPlaying(true);
+        } else {
+          setPlaying(!playing);
+        }
+      });
+      btnPlayBar.addEventListener('click', () => btnPlayTop.click());
+
+      btnResetTop.addEventListener('click', () => {
+        resetSimulation();
+        setPlaying(true);
+        showToast('Reset to exact unity (ε = ' + params.epsDeg + '°)');
+      });
+      btnResetBar.addEventListener('click', () => btnResetTop.click());
+
+      btnStepBack.addEventListener('click', () => stepFrames(-10));
+      btnStepFwd.addEventListener('click', () => stepFrames(10));
+      btnAudio.addEventListener('click', toggleAudio);
+
+      // Canvas click toggles pause/play
+      canvasWrap.addEventListener('click', () => {
+        setPlaying(!playing);
+      });
+
+      // Scrubber events
+      scrubber.addEventListener('input', () => {
+        scrubbing = true;
+        viewIndex = parseInt(scrubber.value, 10) || 0;
+        estimateLyapunov(viewIndex);
+        updateHUD(viewIndex);
+      });
+      scrubber.addEventListener('change', () => {
+        scrubbing = false;
+        setPlaying(false);
+        updateHUD(viewIndex);
+      });
+
+      // Preset buttons
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll('[data-eps]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          params.epsDeg = parseFloat(btn.dataset.eps);
+          document.querySelectorAll('[data-eps]').forEach(el => {
+            el.classList.toggle('active', el === btn);
+          });
+          resetSimulation();
+          setPlaying(true);
+          showToast('Separation ε set to ' + params.epsDeg + '°');
+        });
+      });
+
+      // Sliders
+      const bindResetSlider = (el, setter) => {
+        el.addEventListener('input', () => {
+          setter(parseFloat(el.value));
+          syncParamLabels();
+          document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+          resetSimulation();
+        });
+      };
+
+      bindResetSlider(ctrlG, v => { params.g = v; });
+      bindResetSlider(ctrlMass, v => { params.m2 = v; });
+      bindResetSlider(ctrlLen, v => { params.L2 = v; });
+      bindResetSlider(ctrlTheta1, v => { params.t1Deg = v; });
+      bindResetSlider(ctrlTheta2, v => { params.t2Deg = v; });
+
+      ctrlSpeed.addEventListener('input', () => {
+        params.speed = parseFloat(ctrlSpeed.value);
+        syncParamLabels();
+      });
+
+      ctrlTrail.addEventListener('input', () => {
+        params.trailLen = parseInt(ctrlTrail.value, 10);
+        syncParamLabels();
+      });
+
+      // View toggles
+      btnToggleArms.addEventListener('click', () => {
+        params.showArms = !params.showArms;
+        btnToggleArms.classList.toggle('btn-active', params.showArms);
+        btnToggleArms.setAttribute('aria-pressed', String(params.showArms));
+        btnToggleArms.innerHTML = `Arms: ${params.showArms ? 'On' : 'Off'} <span class="kbd">T</span>`;
+      });
+
+      btnToggleGlow.addEventListener('click', () => {
+        params.additiveGlow = !params.additiveGlow;
+        btnToggleGlow.classList.toggle('btn-active', params.additiveGlow);
+        btnToggleGlow.setAttribute('aria-pressed', String(params.additiveGlow));
+        btnToggleGlow.textContent = `Additive Glow: ${params.additiveGlow ? 'On' : 'Off'}`;
+      });
+
+      btnToggleGrid.addEventListener('click', () => {
+        params.showGrid = !params.showGrid;
+        btnToggleGrid.classList.toggle('btn-active', params.showGrid);
+        btnToggleGrid.setAttribute('aria-pressed', String(params.showGrid));
+        btnToggleGrid.textContent = `Reticle Grid: ${params.showGrid ? 'On' : 'Off'}`;
+      });
+
+      // Export PNG snapshot
+      btnSnapshot.addEventListener('click', () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = simCanvas.width;
+        exportCanvas.height = simCanvas.height;
+        const ectx = exportCanvas.getContext('2d');
+        ectx.fillStyle = '#07080b';
+        ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        ectx.drawImage(simCanvas, 0, 0);
+
+        // Stamp subtle metadata watermark
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ectx.scale(dpr, dpr);
+        const w = exportCanvas.width / dpr;
+        const h = exportCanvas.height / dpr;
+        ectx.font = '600 12px "JetBrains Mono", monospace';
+        ectx.fillStyle = 'rgba(240, 237, 230, 0.72)';
+        const t = (histTime[viewIndex] || 0).toFixed(2);
+        ectx.fillText(`CHAOS TWIN PENDULUMS #072  •  t=${t}s  •  ε=${params.epsDeg}°  •  Δθ₂=${formatDeg(histSpread[viewIndex] || 0)}`, 18, h - 18);
+
+        const link = document.createElement('a');
+        link.download = `chaos-twin-pendulums-t${t}s.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG snapshot exported');
+      });
+
+      // Copy Solana Tip Address
+      btnCopySol.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(SOL_ADDRESS);
+          showToast('Solana tip address copied');
+        } catch {
+          showToast('SOL: ' + SOL_ADDRESS.slice(0, 10) + '…');
+        }
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          btnPlayTop.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          btnResetTop.click();
+        } else if (e.key === 's' || e.key === 'S') {
+          toggleAudio();
+        } else if (e.key === 't' || e.key === 'T') {
+          btnToggleArms.click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepFrames(-10);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepFrames(10);
+        }
+      });
+
+      // ============================================================
+      // Main Animation Loop
+      // ============================================================
+      let hudTick = 0;
+      function loop(now) {
+        if (!lastRafTime) lastRafTime = now;
+        const dt = Math.min(0.05, (now - lastRafTime) / 1000);
+        lastRafTime = now;
+
+        if (playing && !scrubbing) {
+          if (viewIndex < historyLen - 1) {
+            // Catch up from scrubbed point
+            viewIndex = Math.min(historyLen - 1, viewIndex + Math.max(1, Math.round(params.speed)));
+            scrubber.value = String(viewIndex);
+          } else if (historyLen < MAX_HISTORY) {
+            simAccum += dt * params.speed;
+            let steps = 0;
+            while (simAccum >= SAMPLE_DT && steps < 4 && historyLen < MAX_HISTORY) {
+              advanceOneSample();
+              simAccum -= SAMPLE_DT;
+              steps++;
+            }
+          } else {
+            // Reached 60s history cap — pause cleanly so user can scrub or reset
+            setPlaying(false);
+            showToast('60s trace buffer full — scrub timeline or press R');
+          }
+        }
+
+        renderMain(viewIndex);
+        renderDivergence(viewIndex);
+        renderPhase(viewIndex);
+        updateAudio(viewIndex);
+
+        hudTick++;
+        if (hudTick % 3 === 0) {
+          updateHUD(viewIndex);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize & Start
+      syncParamLabels();
+      resetSimulation();
+      // Pre-warm a tiny bit so first paint already shows a live crisp vector
+      for (let i = 0; i < 12; i++) advanceOneSample();
+      renderMain(viewIndex);
+      renderDivergence(viewIndex);
+      renderPhase(viewIndex);
+      updateHUD(viewIndex);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
